@@ -6,9 +6,11 @@ import com.RuanPablo2.TicketFlow.dtos.response.TicketResponseDTO;
 import com.RuanPablo2.TicketFlow.dtos.response.TicketStatsDTO;
 import com.RuanPablo2.TicketFlow.entity.Ticket;
 import com.RuanPablo2.TicketFlow.entity.User;
+import com.RuanPablo2.TicketFlow.entity.enums.TicketCategory;
 import com.RuanPablo2.TicketFlow.entity.enums.TicketPriority;
 import com.RuanPablo2.TicketFlow.entity.enums.TicketStatus;
 import com.RuanPablo2.TicketFlow.mappers.TicketMapper;
+import com.RuanPablo2.TicketFlow.repository.TicketSpecifications;
 import com.RuanPablo2.TicketFlow.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -60,9 +62,13 @@ public class TicketController {
     @ApiResponse(responseCode = "200", description = "Lista de tickets recuperada com sucesso")
     public ResponseEntity<Page<TicketResponseDTO>> getAllTickets(
             @AuthenticationPrincipal User loggedUser,
+            @RequestParam(required = false) TicketCategory category,
+            @RequestParam(required = false) TicketPriority priority,
+            @RequestParam(defaultValue = "true") boolean includeResolved,
             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
 
-        Page<Ticket> ticketPage = ticketService.findAllTicketsSecure(loggedUser.getId(), pageable);
+        Page<Ticket> ticketPage = ticketService.findAllTicketsSecure(
+                loggedUser.getId(), TicketSpecifications.matches(category, priority, includeResolved), pageable);
         Page<TicketResponseDTO> responsePage = ticketPage.map(ticketMapper::toResponseDTO);
 
         return ResponseEntity.ok(responsePage);
@@ -105,9 +111,13 @@ public class TicketController {
     @ApiResponse(responseCode = "200", description = "Fila recuperada com sucesso")
     public ResponseEntity<Page<TicketResponseDTO>> getMyAssignedTickets(
             @AuthenticationPrincipal User loggedUser,
+            @RequestParam(required = false) TicketCategory category,
+            @RequestParam(required = false) TicketPriority priority,
+            @RequestParam(defaultValue = "true") boolean includeResolved,
             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
 
-        Page<Ticket> ticketPage = ticketService.findTicketsBySupport(loggedUser.getId(), pageable);
+        Page<Ticket> ticketPage = ticketService.findTicketsBySupport(
+                loggedUser.getId(), TicketSpecifications.matches(category, priority, includeResolved), pageable);
         Page<TicketResponseDTO> responsePage = ticketPage.map(ticketMapper::toResponseDTO);
 
         return ResponseEntity.ok(responsePage);

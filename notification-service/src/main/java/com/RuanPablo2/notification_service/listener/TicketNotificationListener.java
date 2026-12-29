@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class TicketNotificationListener {
 
+    private static final String DEMO_DOMAIN = "@ticketflow.com";
+
     private final EmailService emailService;
 
     public TicketNotificationListener(EmailService emailService) {
@@ -24,11 +26,14 @@ public class TicketNotificationListener {
             key = "ticket.created.routingKey"
     ))
     public void listenTicketCreation(TicketCreatedEvent event) {
+        if (isDemoAccount(event.email())) {
+            return;
+        }
         System.out.println("📬 [NEW NOTIFICATION] Dispatching HTML email to the client...");
 
         try {
             emailService.sendHtmlEmail(
-                    "ruanpablo2.dev@gmail.com",
+                    event.email(),
                     "Ticket confirmation #" + event.ticketId(),
                     event.userName(),
                     event.title(),
@@ -47,6 +52,9 @@ public class TicketNotificationListener {
             key = "auth.password.reset"
     ))
     public void listenPasswordReset(PasswordResetRequestedEvent event) {
+        if (isDemoAccount(event.email())) {
+            return;
+        }
         System.out.println("🔐 [NEW NOTIFICATION] Dispatching Password Reset HTML email...");
 
         try {
@@ -60,5 +68,9 @@ public class TicketNotificationListener {
         } catch (Exception e) {
             System.err.println("❌ Error sending password reset email: " + e.getMessage());
         }
+    }
+
+    private boolean isDemoAccount(String email) {
+        return email.toLowerCase().endsWith(DEMO_DOMAIN);
     }
 }

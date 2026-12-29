@@ -6,6 +6,8 @@ import com.RuanPablo2.TicketFlow.dtos.request.StaffRegisterDTO;
 import com.RuanPablo2.TicketFlow.entity.User;
 import com.RuanPablo2.TicketFlow.entity.enums.Role;
 import com.RuanPablo2.TicketFlow.events.PasswordResetRequestedEvent;
+import com.RuanPablo2.TicketFlow.exceptions.BusinessRuleException;
+import com.RuanPablo2.TicketFlow.exceptions.ErrorCode;
 import com.RuanPablo2.TicketFlow.repository.UserRepository;
 import com.RuanPablo2.TicketFlow.security.TokenService;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -40,7 +42,7 @@ public class AuthService implements UserDetailsService {
 
     public void registerClient(RegisterDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
-            throw new IllegalArgumentException("Email already in use");
+            throw new BusinessRuleException("Email already in use", ErrorCode.BUSINESS_RULE_VIOLATION);
         }
 
         String encryptedPassword = passwordEncoder.encode(data.password());
@@ -52,7 +54,7 @@ public class AuthService implements UserDetailsService {
 
     public void registerStaff(StaffRegisterDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
-            throw new IllegalArgumentException("Email already in use");
+            throw new BusinessRuleException("Email already in use", ErrorCode.BUSINESS_RULE_VIOLATION);
         }
 
         String encryptedPassword = passwordEncoder.encode(data.password());

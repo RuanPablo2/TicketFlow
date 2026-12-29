@@ -1,11 +1,11 @@
 package com.RuanPablo2.TicketFlow.dtos.response;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record MessageResponseDTO(
         Long id,
         String content,
         boolean internalNote,
         UserSummaryDTO sender,
-        LocalDateTime createdAt
+        Instant createdAt
 ) {}

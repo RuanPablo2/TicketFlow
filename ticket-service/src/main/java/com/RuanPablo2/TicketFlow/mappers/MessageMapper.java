@@ -22,7 +22,7 @@ public class MessageMapper {
                 message.getContent(),
                 message.isInternalNote(),
                 senderDTO,
-                message.getCreatedAt()
+                ServerTime.toInstant(message.getCreatedAt())
         );
     }
 }

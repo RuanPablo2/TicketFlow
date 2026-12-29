@@ -39,7 +39,7 @@ public class AuthController {
     @Operation(summary = "Realiza o Login", description = "Autentica o usuário (Cliente, Suporte ou Admin) e devolve o Token JWT necessário para as rotas protegidas.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Login bem-sucedido. Retorna o JWT."),
-            @ApiResponse(responseCode = "403", description = "Credenciais inválidas (E-mail ou senha incorretos)")
+            @ApiResponse(responseCode = "401", description = "Credenciais inválidas (E-mail ou senha incorretos)")
     })
     public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid LoginDTO data) {
         var usernamePassword = new UsernamePasswordAuthenticationToken(data.email(), data.password());
@@ -53,7 +53,8 @@ public class AuthController {
     @Operation(summary = "Cadastro de Cliente", description = "Cria uma nova conta pública. O usuário recebe automaticamente a role CLIENT.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Conta de cliente criada com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Erro de validação (ex: e-mail já em uso ou senha fraca)")
+            @ApiResponse(responseCode = "400", description = "Erro de validação (ex: e-mail inválido ou senha curta)"),
+            @ApiResponse(responseCode = "409", description = "E-mail já em uso")
     })
     public ResponseEntity<Void> register(@RequestBody @Valid RegisterDTO data) {
         authService.registerClient(data);

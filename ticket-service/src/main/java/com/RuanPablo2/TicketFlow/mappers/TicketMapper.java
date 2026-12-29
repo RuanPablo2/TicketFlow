@@ -36,8 +36,8 @@ public class TicketMapper {
                 ticket.getCategory(),
                 clientDTO,
                 supportDTO,
-                ticket.getCreatedAt(),
-                ticket.getClosedAt()
+                ServerTime.toInstant(ticket.getCreatedAt()),
+                ServerTime.toInstant(ticket.getClosedAt())
         );
     }
 }

@@ -15,8 +15,10 @@ import com.RuanPablo2.TicketFlow.exceptions.ResourceNotFoundException;
 import com.RuanPablo2.TicketFlow.exceptions.UnauthorizedAccessException;
 import com.RuanPablo2.TicketFlow.publisher.TicketMessagePublisher;
 import com.RuanPablo2.TicketFlow.repository.TicketRepository;
+import com.RuanPablo2.TicketFlow.repository.TicketSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,14 +93,14 @@ public class TicketService {
         return ticket;
     }
 
-    public Page<Ticket> findAllTicketsSecure(Long requesterId, Pageable pageable) {
+    public Page<Ticket> findAllTicketsSecure(Long requesterId, Specification<Ticket> filter, Pageable pageable) {
         User requester = userService.findById(requesterId);
 
         if (requester.getRole() == Role.CLIENT) {
-            return ticketRepository.findAllByClientId(requesterId, pageable);
+            return ticketRepository.findAll(filter.and(TicketSpecifications.openedBy(requesterId)), pageable);
         }
 
-        return ticketRepository.findAll(pageable);
+        return ticketRepository.findAll(filter, pageable);
     }
 
     @Transactional
@@ -126,8 +128,8 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
-    public Page<Ticket> findTicketsBySupport(Long supportId, Pageable pageable) {
-        return ticketRepository.findAllByAssignedSupportId(supportId, pageable);
+    public Page<Ticket> findTicketsBySupport(Long supportId, Specification<Ticket> filter, Pageable pageable) {
+        return ticketRepository.findAll(filter.and(TicketSpecifications.assignedTo(supportId)), pageable);
     }
 
     @Transactional

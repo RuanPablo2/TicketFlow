@@ -71,7 +71,7 @@ class AuthControllerTest {
         String token = ((PasswordResetRequestedEvent) event.getValue()).token();
 
         mockMvc.perform(get("/api/tickets").header("Authorization", "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
 
         resetPassword(token, "new-password").andExpect(status().isOk());
         resetPassword(token, "other-password").andExpect(status().isBadRequest());
@@ -114,6 +114,14 @@ class AuthControllerTest {
                 .andExpect(status().isCreated());
 
         assertEquals(Role.CLIENT, userRepository.findByEmail("new@example.com").orElseThrow().getRole());
+    }
+
+    @Test
+    @DisplayName("Should explain that the email is already in use")
+    void register_ShouldReturnConflict_WhenEmailExists() throws Exception {
+        send("/api/auth/register", "{\"name\":\"New\",\"email\":\"" + EMAIL + "\",\"password\":\"123456\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email already in use"));
     }
 
     @Test

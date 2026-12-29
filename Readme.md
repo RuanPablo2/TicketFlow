@@ -78,7 +78,7 @@ _Nota: Para rotas protegidas (🔒), envie o Header `Authorization: Bearer <seu_
 | Método | Rota                         | Descrição                                                                | Permissão             |
 | ------ | ---------------------------- | ------------------------------------------------------------------------ | --------------------- |
 | `POST` | `/api/tickets`               | Abre um novo chamado (dispara e-mail assíncrono via RabbitMQ).           | 🔒 Autenticado        |
-| `GET`  | `/api/tickets`               | Lista paginada. Clientes veem os próprios; Staff vê a fila global.       | 🔒 Autenticado        |
+| `GET`  | `/api/tickets`               | Lista paginada. Clientes veem os próprios; Staff vê a fila global. Aceita filtros (ver abaixo).       | 🔒 Autenticado        |
 | `GET`  | `/api/tickets/{id}`          | Retorna detalhes de um ticket específico.                                | 🔒 Autenticado        |
 | `GET`  | `/api/tickets/my-queue`      | Retorna a fila de trabalho (tickets atribuídos ao atendente logado).     | 🔒 `SUPPORT`          |
 | `PUT`  | `/api/tickets/{id}/assign`   | Atendente assume a autoria/responsabilidade pelo ticket.                 | 🔒 `SUPPORT`          |
@@ -87,6 +87,8 @@ _Nota: Para rotas protegidas (🔒), envie o Header `Authorization: Bearer <seu_
 | `GET`  | `/api/tickets/stats`         | Retorna contagem global de chamados agrupados por status para dashboard. | 🔒 `ADMIN`            |
 | `GET`  | `/api/tickets//stats/agents` | Retorna métricas de resolução e carga de trabalho por atendente.         | 🔒 `ADMIN`            |
 | `PUT`  | `/api/tickets/{id}/resume`   | Cliente devolve o ticket ao suporte (volta para `IN_PROGRESS`).          | 🔒 `CLIENT`           |
+
+As listagens `/api/tickets` e `/api/tickets/my-queue` aceitam `page`, `size`, `sort`, `category`, `priority` e `includeResolved` (padrão `true`). As datas são enviadas em UTC.
 
 ### 💬 Mensagens e Chat (`/api/tickets/{id}/messages`)
 
@@ -117,10 +119,12 @@ O sistema implementa o padrão `@RestControllerAdvice`, padronizando todas as re
 
 | Código Interno            | HTTP Status       | Descrição comum                                                  |
 | ------------------------- | ----------------- | ---------------------------------------------------------------- |
-| `VALIDATION_ERROR`        | `400 Bad Request` | Falha no Bean Validation (ex: campos nulos ou em branco).        |
-| `BUSINESS_RULE_VIOLATION` | `409 Conflict`    | Violação de regra (ex: cliente tentar abrir > 3 tickets).        |
-| `UNAUTHORIZED_ACCESS`     | `403 Forbidden`   | Credenciais inválidas ou tentativa de burla de Tenant Isolation. |
+| `VALIDATION_ERROR`        | `400 Bad Request` | Campo, parâmetro ou JSON inválido (ex: campos nulos ou em branco). |
+| `BUSINESS_RULE_VIOLATION` | `409 Conflict`    | Violação de regra (ex: cliente com mais de 5 tickets abertos ou e-mail já cadastrado). |
+| `UNAUTHORIZED_ACCESS`     | `401 Unauthorized` | Credenciais inválidas ou sessão ausente ou vencida.              |
+| `UNAUTHORIZED_ACCESS`     | `403 Forbidden`   | Perfil sem permissão ou tentativa de burla de Tenant Isolation.  |
 | `RESOURCE_NOT_FOUND`      | `404 Not Found`   | ID do Ticket ou Usuário inexistente.                             |
+| `INTERNAL_ERROR`          | `500 Internal Server Error` | Falha inesperada, registrada no log do serviço.         |
 
 ---
 

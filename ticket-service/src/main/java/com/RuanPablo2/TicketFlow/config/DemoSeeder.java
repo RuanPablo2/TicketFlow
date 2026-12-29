@@ -20,6 +20,10 @@ import java.util.List;
 @Component
 public class DemoSeeder {
 
+    private static final String DEMO_ADMIN_EMAIL = "admin@ticketflow.com";
+    private static final String DEMO_CLIENT_EMAIL = "client-test@ticketflow.com";
+    private static final String DEMO_SUPPORT_EMAIL = "support-test@ticketflow.com";
+
     private final UserRepository userRepository;
     private final TicketRepository ticketRepository;
     private final MessageRepository messageRepository;
@@ -35,31 +39,15 @@ public class DemoSeeder {
 
     @Transactional
     public void seed() {
-        if (userRepository.count() > 0) {
+        if (userRepository.findByEmail(DEMO_CLIENT_EMAIL).isPresent()) {
             return;
         }
 
         System.out.println("🌱 [DEMO SEEDER] Populando ambiente de demonstração com atores e chamados...");
 
-        User admin = new User();
-        admin.setEmail("admin@ticketflow.com");
-        admin.setName("Admin Master");
-        admin.setPassword(passwordEncoder.encode("admin@demo123"));
-        admin.setRole(Role.ADMIN);
-
-        User client = new User();
-        client.setEmail("client-test@ticketflow.com");
-        client.setName("Client test");
-        client.setPassword(passwordEncoder.encode("ticket@demo123"));
-        client.setRole(Role.CLIENT);
-
-        User support = new User();
-        support.setEmail("support-test@ticketflow.com");
-        support.setName("João suporte");
-        support.setPassword(passwordEncoder.encode("sup@demo123"));
-        support.setRole(Role.SUPPORT);
-
-        userRepository.saveAll(List.of(admin, client, support));
+        findOrCreate(DEMO_ADMIN_EMAIL, "Admin Master", "admin@demo123", Role.ADMIN);
+        User client = findOrCreate(DEMO_CLIENT_EMAIL, "Client test", "ticket@demo123", Role.CLIENT);
+        User support = findOrCreate(DEMO_SUPPORT_EMAIL, "João suporte", "sup@demo123", Role.SUPPORT);
 
         Ticket tQuestion = new Ticket();
         tQuestion.setCategory(TicketCategory.QUESTION);
@@ -142,5 +130,10 @@ public class DemoSeeder {
         messageRepository.saveAll(List.of(m1, m2, m3, m4, m5));
 
         System.out.println("✅ [DEMO SEEDER] Showcase de Portfólio preparado com sucesso!");
+    }
+
+    private User findOrCreate(String email, String name, String password, Role role) {
+        return userRepository.findByEmail(email)
+                .orElseGet(() -> userRepository.save(new User(null, name, email, passwordEncoder.encode(password), role)));
     }
 }

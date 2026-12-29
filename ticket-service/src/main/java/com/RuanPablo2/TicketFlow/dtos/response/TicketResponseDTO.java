@@ -4,7 +4,7 @@ import com.RuanPablo2.TicketFlow.entity.enums.TicketCategory;
 import com.RuanPablo2.TicketFlow.entity.enums.TicketPriority;
 import com.RuanPablo2.TicketFlow.entity.enums.TicketStatus;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record TicketResponseDTO(
         Long id,
@@ -15,6 +15,6 @@ public record TicketResponseDTO(
         TicketCategory category,
         UserSummaryDTO client,
         UserSummaryDTO assignedSupport,
-        LocalDateTime createdAt,
-        LocalDateTime closedAt
+        Instant createdAt,
+        Instant closedAt
 ) {}
