@@ -2,8 +2,10 @@ package com.RuanPablo2.TicketFlow;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=update")
+@ActiveProfiles("test")
 class TicketFlowApplicationTests {
 
 	@Test

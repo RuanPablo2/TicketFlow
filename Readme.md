@@ -23,7 +23,8 @@ O TicketFlow foi implantado em um ambiente de produção real, garantindo alta d
   - Criptografia de ponta a ponta (HTTPS) garantida via certificado SSL/TLS gerado automaticamente pelo **Certbot (Let's Encrypt)**.
 - **Integração e Entrega Contínuas (CI/CD):**
   - Pipeline automatizado construído com **GitHub Actions**.
-  - A cada _push_ na branch `main`, um _runner_ acessa o servidor remoto via SSH, realiza o pull do código, recompila os artefatos com o Maven, recria as imagens Docker e reinicia os serviços sem a necessidade de intervenção manual.
+  - A cada _push_ na branch `main`, os testes dos três serviços são executados. Se todos passarem, um _runner_ acessa o servidor remoto via SSH, realiza o pull do código, recompila os artefatos com o Maven, recria as imagens Docker e reinicia os serviços sem a necessidade de intervenção manual.
+  - O deploy para no primeiro erro e só termina com sucesso quando todos os contêineres respondem.
 
 ## 📐 Estrutura dos Microsserviços
 

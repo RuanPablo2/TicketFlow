@@ -31,6 +31,11 @@ services:
     build: ./api-gateway
     container_name: ticketflow-gateway
     restart: always
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8081"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
     ports:
       - "8081:8081"
     environment:
@@ -46,6 +51,11 @@ services:
     build: ./ticket-service
     container_name: ticketflow-ticket
     restart: always
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
     environment:
       - APP_PROFILE=prod
       - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required in the .env file}
@@ -67,6 +77,11 @@ services:
     build: ./notification-service
     container_name: ticketflow-notification
     restart: always
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8082"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
     environment:
       - APP_PROFILE=prod
       - SPRING_RABBITMQ_HOST=ticketflow-rabbitmq

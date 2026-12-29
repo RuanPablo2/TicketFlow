@@ -11,11 +11,44 @@ on:
       - "docker-compose.prod.yml"
       - "docker-compose.yml"
       - "Readme.md"
+      - ".github/workflows/deploy-backend.yml"
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
+  test:
+    name: Testar ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [api-gateway, ticket-service, notification-service]
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Compilar e executar os testes
+        run: sh ./mvnw -B -ntp verify
+
   deploy:
     name: Deploy para a Oracle Cloud
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency: deploy-production
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Executar comandos via SSH
@@ -24,7 +57,10 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
+          command_timeout: 25m
           script: |
+            set -e
+
             echo "🚀 Iniciando o Deploy do TicketFlow..."
             cd ~/TicketFlow
 
@@ -40,8 +76,12 @@ jobs:
             echo "🔨 Compilando o Notification Service (via Docker Maven)..."
             sudo docker run --rm -v "$PWD/notification-service":/app -w /app maven:3.9-eclipse-temurin-21 mvn clean package -Dmaven.test.skip=true
 
-            echo "🐳 Reiniciando os containers Docker..."
-            sudo docker compose -f docker-compose.prod.yml up -d --build
+            echo "🐳 Reiniciando os containers Docker e esperando ficarem saudáveis..."
+            if ! sudo docker compose -f docker-compose.prod.yml up -d --build --wait; then
+              sudo docker compose -f docker-compose.prod.yml ps --all
+              echo "❌ Um dos serviços não subiu. O deploy falhou."
+              exit 1
+            fi
 
             echo "🧹 Limpando imagens antigas para salvar espaço no HD..."
             sudo docker image prune -f
