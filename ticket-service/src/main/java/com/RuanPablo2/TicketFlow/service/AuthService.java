@@ -67,7 +67,7 @@ public class AuthService implements UserDetailsService {
 
         if (userOptional.isPresent()) {
             User user = userOptional.get();
-            String token = tokenService.generatePasswordResetToken(email);
+            String token = tokenService.generatePasswordResetToken(user);
 
             PasswordResetRequestedEvent event = new PasswordResetRequestedEvent(
                     user.getEmail(),
@@ -94,6 +94,10 @@ public class AuthService implements UserDetailsService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
+
+        if (!tokenService.isPasswordResetTokenUnused(token, user)) {
+            throw new IllegalArgumentException("Invalid or expired token.");
+        }
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);

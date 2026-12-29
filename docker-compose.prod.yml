@@ -48,7 +48,7 @@ services:
     restart: always
     environment:
       - APP_PROFILE=prod
-      - JWT_SECRET=${JWT_SECRET}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required in the .env file}
       - SPRING_DATASOURCE_URL=jdbc:postgresql://ticketflow-db:5432/ticketflow_db
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}

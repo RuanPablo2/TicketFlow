@@ -145,6 +145,8 @@ cd TicketFlow
 
 Crie os arquivos .env na raiz do projeto com as credenciais do banco e configurações de SMTP.
 
+Em produção, o `.env` também precisa do `JWT_SECRET`, a chave que assina os tokens de login. Use um valor aleatório de pelo menos 32 caracteres (por exemplo, a saída de `openssl rand -base64 48`). Sem ele, os serviços não sobem.
+
 **3. Executar via Docker Compose**
 
 Para subir todo o ecossistema rapidamente (banco, rabbitMQ e as APIS) na sua máquina, execute:
