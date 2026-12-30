@@ -13,6 +13,16 @@ Sistema robusto de gerenciamento de chamados de suporte (Help Desk) construído 
 
 🔗 **Acesse o sistema em Produção:** https://ticketflow-web.netlify.app
 
+## 🖼️ Telas
+
+O front-end fica em outro repositório: [TicketFlow-Web](https://github.com/RuanPablo2/TicketFlow-Web) (Angular 19).
+
+| Lista de chamados | Chamado e conversa |
+| --- | --- |
+| ![Lista de chamados com situação, prioridade e responsável](docs/screenshots/lista.png) | ![Conversa do chamado com resposta ao cliente e nota interna](docs/screenshots/chamado.png) |
+| **Painel do gestor** | **E-mail de confirmação** |
+| ![Painel com os totais por situação, os urgentes e a equipe](docs/screenshots/painel.png) | ![E-mail enviado quando um chamado é aberto](docs/screenshots/email.png) |
+
 ## ☁️ Arquitetura de Nuvem e DevOps (Produção)
 
 O TicketFlow foi implantado em um ambiente de produção real, garantindo alta disponibilidade, segurança e deploy automatizado.
