@@ -1,35 +1,38 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recebemos seu chamado</title>
 </head>
-<body style="font-family: Arial, sans-serif; background-color: #f4f5f7; padding: 20px; margin: 0;">
-
-<div style="background-color: #ffffff; max-width: 600px; margin: 0 auto; padding: 0; border: 1px solid #e1e5eb; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-
-    <div style="background-color: #0056b3; color: #ffffff; padding: 20px; text-align: center;">
-        <h2 style="margin: 0; font-size: 24px; letter-spacing: 1px;">TicketFlow</h2>
-        <p style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">Confirmação de Recebimento</p>
-    </div>
-
-    <div style="padding: 30px; color: #333333; line-height: 1.6; font-size: 16px;">
-        <p style="margin-top: 0;">Olá, <strong th:text="${userName}" style="color: #0056b3;">Usuário</strong>,</p>
-        <p>O seu ticket foi registrado com sucesso e já está na nossa fila de atendimento.</p>
-
-        <div style="background-color: #f8f9fa; border-left: 4px solid #0056b3; padding: 15px; margin: 20px 0; border-radius: 0 4px 4px 0;">
-            <p style="margin: 0 0 10px 0;"><strong>ID do Ticket:</strong> <span style="color: #0056b3; font-weight: bold;">#<span th:text="${ticketId}">000</span></span></p>
-            <p style="margin: 0;"><strong>Título:</strong> <span th:text="${ticketTitle}">Título do Ticket</span></p>
-        </div>
-
-        <p>A nossa equipe de suporte irá analisar a sua solicitação e você será notificado assim que houver atualizações.</p>
-    </div>
-
-    <div style="background-color: #f8f9fa; border-top: 1px solid #e1e5eb; padding: 20px; text-align: center; color: #888888; font-size: 12px;">
-        <p style="margin: 0;">Este é um e-mail automático do sistema TicketFlow.</p>
-        <p style="margin: 5px 0 0 0;">Por favor, não responda a esta mensagem.</p>
-    </div>
-
-</div>
-
+<body style="margin: 0; padding: 0; background-color: #f4f7f5;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f7f5;">
+    <tr>
+        <td align="center" style="padding: 24px 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif; font-size: 16px; line-height: 1.55; color: #16211d; text-align: left;">
+                <tr>
+                    <td style="padding: 16px 28px; background-color: #0d5a48; border-radius: 8px 8px 0 0; font-size: 18px; font-weight: bold; color: #ffffff;">TicketFlow</td>
+                </tr>
+                <tr>
+                    <td style="padding: 28px; background-color: #ffffff; border: 1px solid #dde4e1; border-top: 0; border-radius: 0 0 8px 8px;">
+                        <h1 style="margin: 0 0 16px; font-size: 22px; line-height: 1.3; color: #16211d;">Recebemos seu chamado</h1>
+                        <p style="margin: 0 0 20px;">Olá, <span th:text="${userName}">Ana</span>. Seu chamado já está na fila do suporte.</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 24px; border-top: 1px solid #dde4e1; border-bottom: 1px solid #dde4e1;">
+                            <tr>
+                                <td style="padding: 14px 0; font-weight: bold; word-break: break-word;" th:text="${ticketTitle}">Título do chamado</td>
+                                <td align="right" style="padding: 14px 0 14px 16px; color: #586660; white-space: nowrap;">Nº <span th:text="${ticketId}">0</span></td>
+                            </tr>
+                        </table>
+                        <p style="margin: 0 0 20px;">As respostas aparecem na página do chamado.</p>
+                        <a th:href="${ticketLink}" style="display: inline-block; padding: 11px 20px; background-color: #0d5a48; border-radius: 6px; font-weight: bold; color: #ffffff; text-decoration: none;">Ver chamado</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 16px 28px 0; font-size: 13px; color: #586660;">Este e-mail é automático. Para falar com o suporte, responda no próprio chamado.</td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
 </body>
 </html>

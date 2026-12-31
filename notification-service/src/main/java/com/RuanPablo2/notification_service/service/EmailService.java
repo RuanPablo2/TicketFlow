@@ -11,6 +11,8 @@ import org.thymeleaf.context.Context;
 @Service
 public class EmailService {
 
+    private static final String SITE_URL = "https://ticketflow-web.netlify.app";
+
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
 
@@ -25,6 +27,7 @@ public class EmailService {
             context.setVariable("userName", userName);
             context.setVariable("ticketTitle", ticketTitle);
             context.setVariable("ticketId", ticketId);
+            context.setVariable("ticketLink", SITE_URL + "/tickets/" + ticketId);
 
             String process = templateEngine.process("ticket-email", context);
 
@@ -43,7 +46,7 @@ public class EmailService {
 
     public void sendPasswordResetEmail(String to, String userName, String token) {
         try {
-            String resetLink = "https://ticketflow-web.netlify.app/reset-password?token=" + token;
+            String resetLink = SITE_URL + "/reset-password?token=" + token;
 
             Context context = new Context();
             context.setVariable("userName", userName);
@@ -54,7 +57,7 @@ public class EmailService {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
-            helper.setSubject("TicketFlow - Password Recovery");
+            helper.setSubject("Crie uma nova senha no TicketFlow");
             helper.setText(process, true);
             helper.setTo(to);
 

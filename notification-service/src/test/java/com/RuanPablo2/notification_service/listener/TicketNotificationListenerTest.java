@@ -27,7 +27,7 @@ class TicketNotificationListenerTest {
     void listenTicketCreation_ShouldSendToTheClient() {
         listener.listenTicketCreation(new TicketCreatedEvent(7L, "Printer offline", "Ana", "ana@example.com"));
 
-        verify(emailService).sendHtmlEmail("ana@example.com", "Ticket confirmation #7", "Ana", "Printer offline", 7L);
+        verify(emailService).sendHtmlEmail("ana@example.com", "Recebemos seu chamado nº 7", "Ana", "Printer offline", 7L);
     }
 
     @Test

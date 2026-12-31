@@ -38,14 +38,27 @@ class EmailServiceTest {
     @Test
     @DisplayName("Should confirm the ticket instead of offering a password reset")
     void sendHtmlEmail_ShouldDescribeTheTicket() throws Exception {
-        emailService.sendHtmlEmail("ana@example.com", "Ticket confirmation #7", "Ana", "Printer offline", 7L);
+        emailService.sendHtmlEmail("ana@example.com", "Recebemos seu chamado nº 7", "Ana", "Printer offline", 7L);
 
         String html = html(message);
         assertEquals("ana@example.com", message.getAllRecipients()[0].toString());
         assertTrue(html.contains("Ana"));
         assertTrue(html.contains("Printer offline"));
-        assertTrue(html.contains("Confirmação de Recebimento"));
+        assertTrue(html.contains("href=\"https://ticketflow-web.netlify.app/tickets/7\""));
         assertFalse(html.contains("senha"));
+    }
+
+    @Test
+    @DisplayName("Should send the link that creates a new password")
+    void sendPasswordResetEmail_ShouldOfferTheLink() throws Exception {
+        emailService.sendPasswordResetEmail("ana@example.com", "Ana", "abc.def");
+
+        String html = html(message);
+        String link = "https://ticketflow-web.netlify.app/reset-password?token=abc.def";
+        assertEquals("ana@example.com", message.getAllRecipients()[0].toString());
+        assertTrue(html.contains("href=\"" + link + "\""));
+        assertTrue(html.contains(">" + link + "<"));
+        assertTrue(html.contains("15 minutos"));
     }
 
     private String html(Part part) throws Exception {

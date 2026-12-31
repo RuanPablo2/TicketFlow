@@ -34,7 +34,7 @@ public class TicketNotificationListener {
         try {
             emailService.sendHtmlEmail(
                     event.email(),
-                    "Ticket confirmation #" + event.ticketId(),
+                    "Recebemos seu chamado nº " + event.ticketId(),
                     event.userName(),
                     event.title(),
                     event.ticketId()
